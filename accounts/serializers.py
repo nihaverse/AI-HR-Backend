@@ -13,7 +13,7 @@ class SignupSerializer(serializers.ModelSerializer):
 
     class Meta:
         model = User
-        fields = ["first_name", "last_name", "email", "password", "role"]
+        fields = ["first_name", "last_name", "email", "password"]
 
     def validate_password(self, value):
         password_validation.validate_password(value)
@@ -22,6 +22,7 @@ class SignupSerializer(serializers.ModelSerializer):
     def create(self, validated_data):
         user = User.objects.create_user(
             username=validated_data["email"],
+            role=User.Role.JOB_SEEKER,
             **validated_data,
         )
         return user
