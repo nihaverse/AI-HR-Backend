@@ -10,6 +10,7 @@ from rest_framework.permissions import IsAuthenticated
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
+from .models import ResumeProfile
 from .resume_parser import parse_resume
 
 logger = logging.getLogger(__name__)
@@ -65,5 +66,13 @@ class ResumeParseView(APIView):
             )
         finally:
             os.remove(tmp_path)
+
+        ResumeProfile.objects.update_or_create(
+            user=request.user,
+            defaults={
+                "original_filename": uploaded.name[:255],
+                "parsed_data": data,
+            },
+        )
 
         return Response(data, status=status.HTTP_200_OK)
