@@ -12,6 +12,7 @@ from rest_framework.views import APIView
 
 from .models import ResumeProfile
 from .resume_parser import parse_resume
+from accounts.permissions import IsJobSeeker
 
 logger = logging.getLogger(__name__)
 
@@ -21,7 +22,7 @@ MAX_FILE_SIZE = 5 * 1024 * 1024  # 5 MB
 
 class ResumeParseView(APIView):
     parser_classes = [MultiPartParser]
-    permission_classes = [IsAuthenticated]
+    permission_classes = [IsAuthenticated, IsJobSeeker]
 
     def post(self, request):
         uploaded = request.FILES.get("resume")
@@ -65,7 +66,10 @@ class ResumeParseView(APIView):
                 status=status.HTTP_502_BAD_GATEWAY,
             )
         finally:
-            os.remove(tmp_path)
+            try:
+                os.remove(tmp_path)
+            except OSError:
+                logger.exception("Failed to remove temporary resume file")
 
         ResumeProfile.objects.update_or_create(
             user=request.user,
