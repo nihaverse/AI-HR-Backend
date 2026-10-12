@@ -24,11 +24,12 @@ from drf_spectacular.views import (
     SpectacularAPIView,
     SpectacularSwaggerView,
 )
+from accounts.views import LoginView
 
 urlpatterns = [
     path('admin/', admin.site.urls),
 
-    path("api/token/", TokenObtainPairView.as_view(), name="token_obtain_pair"), #Login → access + refresh token
+    path("api/token/", LoginView.as_view(), name="token_obtain_pair"), #Login → access + refresh token
     path("api/token/refresh/", TokenRefreshView.as_view(), name="token_refresh"), #Get a new access token
 
     path("api/auth/", include("accounts.urls")),
