@@ -50,6 +50,7 @@ INSTALLED_APPS = [
     'corsheaders',
     'drf_spectacular',
     'ai',
+    'jobs',
 ]
 
 AUTH_USER_MODEL = "accounts.User"
@@ -181,19 +182,27 @@ REST_FRAMEWORK = {
 
 CORS_ALLOWED_ORIGINS = [
     "http://localhost:5173",
+    "http://localhost:5174",
     "http://127.0.0.1:5173",
+    "http://127.0.0.1:5174",
     "https://ai-hr-frontend-two.vercel.app",
     "https://ai-hr-frontend-git-develop-niharika-5678.vercel.app",
 ]
 
 
-# HTTPS security
+# Local development security settings
 SECURE_PROXY_SSL_HEADER = ("HTTP_X_FORWARDED_PROTO", "https")
-
 SECURE_SSL_REDIRECT = not DEBUG and os.getenv("DJANGO_TESTING") != "1"
-
 SESSION_COOKIE_SECURE = not DEBUG
 CSRF_COOKIE_SECURE = not DEBUG
 
 SECURE_CONTENT_TYPE_NOSNIFF = True
 X_FRAME_OPTIONS = "DENY"
+
+
+from datetime import timedelta
+
+SIMPLE_JWT = {
+    "ACCESS_TOKEN_LIFETIME": timedelta(minutes=30),
+    "REFRESH_TOKEN_LIFETIME": timedelta(days=7),
+}

@@ -1,5 +1,8 @@
 from types import SimpleNamespace
 
+from django.core.cache import cache
+from django.test import override_settings
+
 from django.test import SimpleTestCase, TestCase
 from django.core.files.uploadedfile import SimpleUploadedFile
 from rest_framework.test import APIClient, APIRequestFactory, force_authenticate
@@ -96,3 +99,55 @@ class ResumeUploadValidationTests(TestCase):
             response.data["error"],
             "File is too large (max 5 MB).",
         )
+
+
+@override_settings(
+    REST_FRAMEWORK={
+        "DEFAULT_PERMISSION_CLASSES": (
+            "rest_framework.permissions.IsAuthenticated",
+        ),
+        "DEFAULT_AUTHENTICATION_CLASSES": (
+            "rest_framework_simplejwt.authentication.JWTAuthentication",
+        ),
+        "DEFAULT_THROTTLE_CLASSES": [
+            "rest_framework.throttling.AnonRateThrottle",
+            "rest_framework.throttling.UserRateThrottle",
+        ],
+        "DEFAULT_THROTTLE_RATES": {
+            "anon": "100/hour",
+            "user": "1000/hour",
+            "login": "5/minute",
+        },
+    }
+)
+class LoginRateLimitTests(TestCase):
+    def setUp(self):
+        cache.clear()
+        self.client = APIClient()
+
+    def test_sixth_login_attempt_is_throttled(self):
+        for attempt in range(5):
+            response = self.client.post(
+                "/api/token/",
+                {
+                    "username": "nonexistent-test-user",
+                    "password": "WrongPassword123!",
+                },
+                format="json",
+            )
+            self.assertEqual(
+                response.status_code,
+                401,
+                f"Attempt {attempt + 1} returned {response.status_code}",
+            )
+
+        response = self.client.post(
+            "/api/token/",
+            {
+                "username": "nonexistent-test-user",
+                "password": "WrongPassword123!",
+            },
+            format="json",
+        )
+
+        self.assertEqual(response.status_code, 429)
