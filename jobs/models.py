@@ -167,6 +167,7 @@ class Application(models.Model):
         INTERVIEW = "INTERVIEW", "Interview"
         OFFERED = "OFFERED", "Offered"
         REJECTED = "REJECTED", "Rejected"
+        COMPLETED_INTERVIEW = "COMPLETED_INTERVIEW", "Completed Interview"
 
     user = models.ForeignKey(
         settings.AUTH_USER_MODEL,
@@ -183,6 +184,27 @@ class Application(models.Model):
     applied_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
 
+    
+    full_name = models.CharField(max_length=150, blank=True, default="")
+    email = models.EmailField(blank=True, default="")
+    phone = models.CharField(max_length=20, blank=True, default="")
+    location = models.CharField(max_length=150, blank=True)
+    github = models.URLField(blank=True)
+    linkedin = models.URLField(blank=True)
+    experience = models.CharField(max_length=100, blank=True)
+    company = models.CharField(max_length=150, blank=True)
+    notice = models.CharField(max_length=100, blank=True)
+    current_ctc = models.CharField(max_length=50, blank=True)
+    expected_ctc = models.CharField(max_length=50, blank=True)
+    work_preference = models.CharField(max_length=50, blank=True)
+    resume = models.FileField(
+    upload_to="resumes/",
+    blank=True,
+    null=True,
+    )
+    
+
+
     class Meta:
         ordering = ["-applied_at"]
         constraints = [
@@ -193,3 +215,17 @@ class Application(models.Model):
 
     def __str__(self):
         return f"{self.user} -> {self.job} ({self.status})"
+
+
+
+class InterviewSubmission(models.Model):
+    application = models.OneToOneField(
+        Application,
+        on_delete=models.CASCADE,
+        related_name="interview_submission",
+    )
+    answers = models.JSONField(default=list)
+    submitted_at = models.DateTimeField(auto_now_add=True)
+
+    def __str__(self):
+        return f"Interview submission: {self.application}"    
